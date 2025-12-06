@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IKS Student Chapter | IIT Hyderabad</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Configuration for Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        iks: {
+                            orange: '#FF671F', yellow: '#F4C430', light: '#FFF8E1', white: '#FFFFFF', dark: '#1A1A1A',
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['"Rozha One"', 'serif'],
+                        sans: ['"Open Sans"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-sunset': 'linear-gradient(135deg, #FF671F 0%, #F4C430 100%)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #FAFAFA; color: #1A1A1A; overflow-x: hidden; }
+        .text-gradient { background: linear-gradient(to right, #FF671F, #F4C430); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin: 0 auto; height: 350px; }
+        @media (max-width: 768px) { .chart-container { height: 300px; } }
+        .nav-link { position: relative; color: #1A1A1A; font-weight: 600; cursor: pointer; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 3px; bottom: -4px; left: 0; background: linear-gradient(to right, #FF671F, #F4C430); transition: width 0.3s; }
+        .nav-link:hover::after { width: 100%; }
+        .dropdown-content { display: none; position: absolute; background-color: #fff; min-width: 240px; box-shadow: 0px 10px 20px rgba(0,0,0,0.1); z-index: 50; top: 100%; left: 0; border-top: 4px solid #FF671F; }
+        .dropdown:hover .dropdown-content { display: block; animation: slideUp 0.2s ease; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        #mobile-menu { transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out; max-height: 0; opacity: 0; overflow: hidden; }
+        #mobile-menu.open { max-height: 500px; opacity: 1; }
+        .news-scroller { height: 100%; overflow: hidden; position: relative; }
+        .news-content { position: absolute; width: 100%; animation: scrollUp 20s linear infinite; }
+        .news-content:hover { animation-play-state: paused; }
+        @keyframes scrollUp { 0% { top: 100%; } 100% { top: -150%; } }
+        .interactive-card { background: white; border: 1px solid #eee; transition: all 0.3s ease; }
+        .interactive-card:hover { transform: translateY(-5px); border-color: #F4C430; box-shadow: 0 10px 25px -5px rgba(255, 103, 31, 0.2); }
+        .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out, padding 0.3s ease; }
+        .faq-item.active .faq-answer { max-height: 200px; }
+        .faq-icon { transition: transform 0.3s ease; }
+        .faq-item.active .faq-icon { transform: rotate(180deg); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #F4C430; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF671F; }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen selection:bg-iks-yellow selection:text-black">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-md sticky top-0 z-50">
+        <div class="h-1 bg-gradient-sunset w-full"></div>
+        <div class="container mx-auto px-4 py-2"> 
+            <div class="flex justify-between items-center">
+                <div class="flex items-center mr-12"> 
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 bg-gradient-sunset rounded-full flex items-center justify-center text-white font-serif font-bold text-xl shadow-lg transform hover:rotate-12 transition duration-300 cursor-default">IKS</div>
+                        <div class="hidden md:block">
+                            <h1 class="font-serif text-xl font-bold leading-none text-iks-dark tracking-wide">IKS Student Chapter</h1>
+                            <p class="text-xs text-iks-orange font-bold tracking-widest mt-1">IIT HYDERABAD</p>
+                        </div>
+                    </div>
+                    <div class="h-12 w-px bg-gray-200 mx-6"></div> 
+                    <div class="flex items-center justify-center h-20 w-auto hover:scale-105 transition duration-300 cursor-default">
+                        <img src="https://iith.ac.in/assets/images/logo.png" alt="IIT Hyderabad" class="h-full w-auto object-contain" onerror="this.onerror=null; this.src='https://upload.wikimedia.org/wikipedia/en/2/22/IIT_Hyderabad_Insignia.svg';">
+                    </div>
+                </div>
+
+                <nav class="hidden md:flex items-center space-x-10 h-full">
+                    <button onclick="navigateTo('home')" class="nav-link text-sm uppercase tracking-wide whitespace-nowrap">Home</button>
+                    <div class="dropdown relative flex items-center h-full group">
+                        <button class="nav-link text-sm uppercase tracking-wide flex items-center gap-1 whitespace-nowrap h-full">
+                            About Us <i class="fa-solid fa-chevron-down text-xs ml-1 text-iks-orange transition-transform group-hover:rotate-180"></i>
+                        </button>
+                        <div class="dropdown-content rounded-b-lg absolute top-full left-0 mt-4"> 
+                            <a href="#" onclick="navigateTo('mission')" class="block px-4 py-3 text-sm hover:bg-iks-light hover:text-iks-orange transition font-semibold">Mission & Vision</a>
+                            <a href="#" onclick="navigateTo('goals')" class="block px-4 py-3 text-sm hover:bg-iks-light hover:text-iks-orange transition font-semibold">Goals & Focus Areas</a>
+                            <a href="#" onclick="navigateTo('clubs')" class="block px-4 py-3 text-sm hover:bg-iks-light hover:text-iks-orange transition font-semibold">For Clubs</a>
+                        </div>
+                    </div>
+                    <button onclick="navigateTo('contact')" class="nav-link text-sm uppercase tracking-wide whitespace-nowrap">Contact</button>
+                </nav>
+
+                <button onclick="toggleMobileMenu()" class="md:hidden text-iks-dark text-2xl hover:text-iks-orange transition p-2 focus:outline-none ml-auto"><i id="mobile-menu-icon" class="fa-solid fa-bars"></i></button>
+            </div>
+
+            <div id="mobile-menu" class="md:hidden bg-white border-t border-gray-100 mt-3">
+                <div class="flex flex-col py-2 space-y-1">
+                    <button onclick="mobileNavigateTo('home')" class="text-left px-4 py-3 text-gray-800 hover:bg-iks-light hover:text-iks-orange font-semibold rounded-lg transition">Home</button>
+                    <div class="px-4 py-3 text-gray-800 hover:bg-gray-50 rounded-lg transition">
+                        <div class="flex justify-between items-center cursor-pointer" onclick="toggleMobileSubmenu('about-submenu')">
+                            <span class="font-semibold">About Us</span>
+                            <i class="fa-solid fa-chevron-down text-xs text-iks-orange"></i>
+                        </div>
+                        <div id="about-submenu" class="hidden mt-2 ml-2 space-y-2 border-l-2 border-iks-orange pl-3">
+                            <button onclick="mobileNavigateTo('mission')" class="block text-sm text-gray-600 hover:text-iks-orange w-full text-left py-1">Mission & Vision</button>
+                            <button onclick="mobileNavigateTo('goals')" class="block text-sm text-gray-600 hover:text-iks-orange w-full text-left py-1">Goals & Focus Areas</button>
+                            <button onclick="mobileNavigateTo('clubs')" class="block text-sm text-gray-600 hover:text-iks-orange w-full text-left py-1">For Clubs</button>
+                        </div>
+                    </div>
+                    <button onclick="mobileNavigateTo('contact')" class="text-left px-4 py-3 text-gray-800 hover:bg-iks-light hover:text-iks-orange font-semibold rounded-lg transition">Contact</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="main-content" class="flex-grow w-full relative z-10"></main>
+
+    <!-- FOOTER -->
+    <footer class="bg-iks-dark text-gray-300 mt-auto relative">
+        <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-iks-orange via-iks-yellow to-iks-orange"></div>
+        <div class="container mx-auto px-6 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10">
+                <div>
+                    <h3 class="text-white font-serif text-lg mb-6 flex items-center gap-2"><i class="fa-solid fa-link text-iks-yellow text-sm"></i> Quick Links</h3>
+                    <ul class="space-y-3 text-sm">
+                        <li><button onclick="navigateTo('home')" class="hover:text-iks-yellow transition hover:pl-2">Home</button></li>
+                        <li><button onclick="navigateTo('mission')" class="hover:text-iks-yellow transition hover:pl-2">Mission & Vision</button></li>
+                        <li><button onclick="navigateTo('goals')" class="hover:text-iks-yellow transition hover:pl-2">Goals</button></li>
+                        <li><button onclick="navigateTo('blogs')" class="hover:text-iks-yellow transition hover:pl-2">Blogs</button></li>
+                        <li><button onclick="navigateTo('faq')" class="hover:text-iks-yellow transition hover:pl-2 font-bold text-iks-orange"><i class="fa-regular fa-circle-question mr-1"></i> FAQ</button></li>
+                    </ul>
+                </div>
+                <!-- CONNECT SECTION (BRAND COLORS) -->
+                <div>
+                    <h3 class="text-white font-serif text-lg mb-6 flex items-center gap-2"><i class="fa-solid fa-share-nodes text-iks-yellow text-sm"></i> Connect</h3>
+                    <div class="flex flex-col space-y-4">
+                        <!-- Instagram -->
+                        <a href="#" target="_blank" class="flex items-center gap-3 group hover:text-pink-500 transition">
+                            <div class="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center group-hover:bg-gradient-to-tr group-hover:from-yellow-400 group-hover:via-red-500 group-hover:to-purple-500 group-hover:text-white transition shadow-lg border border-gray-700 group-hover:border-transparent">
+                                <i class="fa-brands fa-instagram"></i>
+                            </div>
+                            <span class="text-sm font-medium">Instagram</span>
+                        </a>
+                        <!-- YouTube -->
+                        <a href="#" target="_blank" class="flex items-center gap-3 group hover:text-red-500 transition">
+                            <div class="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center group-hover:bg-red-600 group-hover:text-white transition shadow-lg border border-gray-700 group-hover:border-transparent">
+                                <i class="fa-brands fa-youtube"></i>
+                            </div>
+                            <span class="text-sm font-medium">YouTube</span>
+                        </a>
+                        <!-- Facebook -->
+                        <a href="#" target="_blank" class="flex items-center gap-3 group hover:text-blue-500 transition">
+                            <div class="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center group-hover:bg-[#1877F2] group-hover:text-white transition shadow-lg border border-gray-700 group-hover:border-transparent">
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </div>
+                            <span class="text-sm font-medium">Facebook</span>
+                        </a>
+                        <!-- Twitter/X -->
+                        <a href="#" target="_blank" class="flex items-center gap-3 group hover:text-sky-400 transition">
+                            <div class="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center group-hover:bg-[#1DA1F2] group-hover:text-white transition shadow-lg border border-gray-700 group-hover:border-transparent">
+                                <i class="fa-brands fa-twitter"></i>
+                            </div>
+                            <span class="text-sm font-medium">Twitter</span>
+                        </a>
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <h3 class="text-white font-serif text-lg mb-6 flex items-center gap-2"><i class="fa-solid fa-location-dot text-iks-yellow text-sm"></i> Find Us</h3>
+                    <div class="bg-gray-800 p-5 rounded-xl border border-gray-700 flex items-start gap-4 hover:border-iks-orange transition">
+                        <div class="bg-iks-orange/10 p-3 rounded-full text-iks-orange"><i class="fa-solid fa-map-pin text-xl"></i></div>
+                        <div>
+                            <p class="font-bold text-white mb-1">Indian Institute of Technology Hyderabad</p>
+                            <p class="text-sm">Kandi, Sangareddy, Telangana 502285</p>
+                            <a href="https://www.google.com/maps/search/?api=1&query=Indian+Institute+of+Technology+Hyderabad" target="_blank" class="text-xs text-iks-yellow hover:underline mt-2 inline-block font-bold">View on Google Maps &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-10 pt-6 text-center text-xs text-gray-500 flex flex-col md:flex-row justify-between items-center">
+                <p>&copy; 2025 IKS–SC, IIT Hyderabad. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        const appData = {
+            upcomingEvent: {
+                title: "Inauguration of IKS SC",
+                description: "Join us for the grand opening ceremony and keynote address.",
+                venue: "IIT Hyderabad",
+                date: "Date to be Announced"
+            },
+            team: [
+                { name: "Dr. Faculty Name", role: "Faculty Advisor", image: "faculty.jpg", category: "advisor" },
+                { name: "Mahesh Thombare", role: "President", image: "mahesh.jpg", category: "president" },
+                { name: "Sudarshan Saravanan", role: "General Secretary", image: "sudarshan.jpg", category: "gsec" },
+                { name: "Srijita Chakraborty", role: "Research, Innovation & Documentation", image: "srijita.jpg", category: "head" },
+                { name: "Janhavi Tale", role: "Design & Media", image: "janhavi.jpg", category: "head" },
+                { name: "Vama Soni", role: "Outreach & Partnership", image: "vama.jpg", category: "head" },
+                { name: "Ruchir Dudhankar", role: "Social Media Handling", image: "ruchir.jpg", category: "head" },
+                { name: "Prashant Kumar", role: "Logistics & Operation", image: "prashant.jpg", category: "head" },
+                { name: "Aditi Tripathi", role: "Inner Development & Wellness", image: "aditi.jpg", category: "head" },
+                { name: "Koilada Bindu Madhava", role: "Event Coordination", image: "bindu.jpg", category: "head" },
+            ],
+            slides: [
+                { id: 1, image: "slide1.jpg", text: "Reviving Ancient Wisdom for Modern Innovation" },
+                { id: 2, image: "slide2.jpg", text: "Explaining the Science behind Temple Architecture" },
+                { id: 3, image: "slide3.jpg", text: "Vedic Mathematics: Algorithms of the Past" },
+                { id: 4, image: "slide4.jpg", text: "Preserving Heritage for Future Generations" }
+            ],
+            gallery: [
+                { src: "event1.jpg", caption: "Inauguration Ceremony" },
+                { src: "workshop.jpg", caption: "Metallurgy Workshop" },
+                { src: "temple.jpg", caption: "Heritage Site Visit" },
+                { src: "lecture.jpg", caption: "Guest Lecture Series" },
+            ],
+            blogs: [
+                {
+                    id: 1,
+                    title: "Ancient Water Management Systems",
+                    image: "https://images.unsplash.com/photo-1548013146-72479768bada?q=80&w=800",
+                    date: "February 2, 2025",
+                    summary: "Exploring the engineering genius behind ancient Indian stepwells and irrigation canals.",
+                    content: `
+                        <p class="mb-4">India's ancient civilization thrived on sophisticated water management systems...</p>
+                    `
+                },
+                {
+                    id: 2,
+                    title: "Understanding Indian Metallurgy",
+                    image: "https://images.unsplash.com/photo-1504221507732-5246cbb48d4e?q=80&w=800",
+                    date: "December 15, 2024",
+                    summary: "A deep dive into the Wootz steel production methods.",
+                    content: `<p class="mb-4">India has a rich heritage in metallurgy...</p>`
+                }
+            ],
+            news: [
+                "Inaugrattion of IKS SC at IIT Hyderabad",
+                
+            ],
+            goals: [
+                { title: "Preservation & Documentation", desc: "Document ancient texts, practices, and traditions.", icon: "fa-book-scroll", category: "Research" },
+                { title: "Interdisciplinary Research", desc: "Connect science, humanities, arts, and technology.", icon: "fa-atom", category: "Research" },
+                { title: "Experiential Learning", desc: "Hands-on, project-based learning experiences.", icon: "fa-hands-holding-circle", category: "Education" },
+                { title: "Competency-Based Pedagogy", desc: "Align IKS practices with NEP 2020.", icon: "fa-chalkboard-user", category: "Education" },
+                { title: "Student-Centric Innovation", desc: "Create new knowledge inspired by traditional frameworks.", icon: "fa-lightbulb", category: "Innovation" },
+                { title: "Capacity Building", desc: "Training programs for faculty and students.", icon: "fa-users-gear", category: "Education" },
+                { title: "Digital Knowledge Platforms", desc: "Contribute to portals like the IKS Wiki.", icon: "fa-laptop-code", category: "Innovation" },
+                { title: "Societal Applications", desc: "Apply IKS to health, environment, and design.", icon: "fa-leaf", category: "Society" },
+                { title: "Cultural Revitalization", desc: "Promote pride in Bharat’s heritage.", icon: "fa-om", category: "Society" },
+                { title: "Collaborative Ecosystems", desc: "Partnerships with scholars and institutions.", icon: "fa-handshake", category: "Society" }
+            ],
+            clubSlides: [
+                "The IKS Student Chapter at IIT Hyderabad organizes research-driven activities, workshops, lectures, and documentation projects.",
+                "The club works on IKS-based research projects, digital archiving, manuscript studies, and interdisciplinary innovations.",
+                "Members collaborate to create learning experiences rooted in observation, experimentation, and real-world application.",
+                "The chapter manages outreach, awareness sessions, and skill-development programs in Vedic maths, Ayurveda, and Arts.",
+                "We contribute to national initiatives such as the IKS Wiki portal, student internships, and educational resource development.",
+                "Through regular events, we build an environment that promotes critical thinking, cultural pride, and holistic learning.",
+                "The club acts as an academic and cultural hub where students can study, experience, and innovate using India’s traditions."
+            ],
+            faqs: [
+                { q: "Who can join the IKS Student Chapter?", a: "Membership is open to all students of IIT Hyderabad." },
+                { q: "Is knowledge of Sanskrit mandatory?", a: "No, while beneficial, it is not a prerequisite." },
+                { q: "How can I contribute?", a: "Join study groups, participate in drives, or write for the IKS Wiki." },
+                { q: "What events do you organize?", a: "Lectures, workshops, heritage walks, and competitions." },
+                { q: "Is there a fee?", a: "Currently, there is no membership fee for students." }
+            ]
+        };
+
+        let currentState = { view: 'home', heroSlideIndex: 0, clubSlideIndex: 0 };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderView('home');
+            startHeroInterval();
+            startClubInterval();
+        });
+
+        function navigateTo(viewName, params = null) {
+            currentState.view = viewName;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderView(viewName, params);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            menu.classList.toggle('open');
+            if(menu.classList.contains('open')) { icon.classList.remove('fa-bars'); icon.classList.add('fa-xmark'); } 
+            else { icon.classList.remove('fa-xmark'); icon.classList.add('fa-bars'); }
+        }
+        function toggleMobileSubmenu(id) { document.getElementById(id).classList.toggle('hidden'); }
+        function mobileNavigateTo(viewName) { navigateTo(viewName); toggleMobileMenu(); }
+
+        function renderView(view, params) {
+            const main = document.getElementById('main-content');
+            main.innerHTML = ''; main.style.opacity = '0';
+            setTimeout(() => main.style.opacity = '1', 50);
+            
+            if (view === 'home') {
+                main.className = "flex-grow w-full transition-opacity duration-500 ease-in-out";
+            } else {
+                main.className = "flex-grow container mx-auto px-4 py-8 transition-opacity duration-500 ease-in-out";
+            }
+
+            switch(view) {
+                case 'home': renderHome(main); break;
+                case 'mission': renderMission(main); break;
+                case 'goals': renderGoals(main); break;
+                case 'clubs': renderClubs(main); break;
+                case 'contact': renderContact(main); break;
+                case 'faq': renderFAQ(main); break;
+                case 'blogs': renderBlogList(main); break;
+                case 'gallery': renderGallery(main); break;
+                case 'blog-post': renderBlogPost(main, params); break;
+                case 'team': renderTeam(main); break;
+                default: renderHome(main);
+            }
+        }
+
+        function renderHome(container) {
+            const introWrapper = document.createElement('div');
+            introWrapper.className = "container mx-auto px-4 py-10 text-center max-w-4xl";
+            introWrapper.innerHTML = `<h2 class="text-4xl font-serif font-bold mb-3 text-gradient inline-block pb-2">A journey into the depths of our heritage</h2><div class="h-1 w-24 bg-gradient-sunset mx-auto rounded-full mb-4"></div><p class="text-gray-600 text-lg">Bridging Ancient Wisdom & Modern Science</p>`;
+            container.appendChild(introWrapper);
+
+            const heroSection = document.createElement('div');
+            heroSection.className = "w-full h-[500px] bg-gray-900 relative shadow-2xl group overflow-hidden";
+            heroSection.id = "hero-slider";
+            updateHeroSlide(heroSection);
+            container.appendChild(heroSection);
+
+            const contentWrapper = document.createElement('div');
+            contentWrapper.className = "container mx-auto px-4 py-12";
+            
+            const gridContainer = document.createElement('div');
+            gridContainer.className = "grid grid-cols-1 md:grid-cols-2 gap-8 mb-12";
+
+            const eventBox = document.createElement('div');
+            eventBox.className = "interactive-card rounded-2xl overflow-hidden flex flex-col";
+            eventBox.innerHTML = `
+                <div class="bg-gradient-sunset p-4 flex items-center justify-between text-white">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-regular fa-calendar-check text-xl bg-white/20 p-2 rounded"></i>
+                        <h3 class="font-serif text-lg font-bold">Upcoming Events</h3>
+                    </div>
+                    <span class="text-xs font-bold text-iks-orange bg-white px-2 py-1 rounded">LIVE</span>
+                </div>
+                <div class="flex-grow p-8 flex flex-col justify-center items-center text-center bg-white relative">
+                    <div class="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/diagmonds-light.png')]"></div>
+                    
+                    <h4 class="font-bold text-xl mb-2 text-gray-800">${appData.upcomingEvent.title}</h4>
+                    <p class="text-sm text-gray-500 mb-6 px-4">${appData.upcomingEvent.description}</p>
+
+                    <div class="flex items-center gap-2 text-sm text-gray-600 mb-4 font-semibold">
+                        <i class="fa-solid fa-location-dot text-iks-orange"></i>
+                        <span>Venue: ${appData.upcomingEvent.venue}</span>
+                    </div>
+
+                    <div class="transform group-hover:scale-105 transition">
+                        <div class="inline-flex items-center gap-2 bg-orange-50 border border-iks-orange text-iks-orange px-4 py-2 rounded-lg font-bold shadow-sm text-sm">
+                             <i class="fa-regular fa-calendar-xmark"></i>
+                             <span>${appData.upcomingEvent.date}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            gridContainer.appendChild(eventBox);
+
+            const newsBox = document.createElement('div');
+            newsBox.className = "interactive-card rounded-2xl overflow-hidden flex flex-col";
+            newsBox.innerHTML = `<div class="bg-gray-800 p-4 flex items-center gap-3 text-white"><i class="fa-solid fa-bullhorn text-xl text-iks-yellow"></i><h3 class="font-serif text-lg font-bold">Latest Updates</h3></div><div class="p-6 news-scroller h-64 relative bg-white"><div class="news-content space-y-3">${appData.news.map(item => `<div class="flex gap-3 items-start border-l-4 border-iks-orange pl-3 bg-iks-light p-3 rounded hover:bg-orange-50 transition cursor-pointer"><p class="text-sm text-gray-800 font-medium">${item}</p></div>`).join('')}</div></div>`;
+            gridContainer.appendChild(newsBox);
+
+            const latestBlog = appData.blogs[0];
+            const blogWrapper = document.createElement('div');
+            blogWrapper.innerHTML = `<div class="flex justify-between items-end mb-3 px-1 border-b-2 border-iks-light pb-2"><h3 class="font-bold text-gray-800 text-xl flex items-center gap-2 font-serif"><i class="fa-solid fa-pen-nib text-iks-orange"></i> Blog</h3><button onclick="navigateTo('blogs')" class="text-xs font-bold text-iks-orange hover:text-gray-800 transition uppercase tracking-wider flex items-center">View All <i class="fa-solid fa-arrow-right ml-1"></i></button></div><div class="interactive-card rounded-2xl flex flex-col group overflow-hidden cursor-pointer h-full shadow-lg" onclick="navigateTo('blog-post', ${latestBlog.id})"><div class="h-56 relative overflow-hidden flex items-center justify-center bg-gray-900"><img src="${latestBlog.image}" alt="${latestBlog.title}" class="absolute inset-0 w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-90"><div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div><div class="absolute bottom-3 left-3 bg-white text-iks-orange text-[10px] font-bold px-2 py-1 rounded shadow z-10">LATEST READ</div></div><div class="p-6 flex flex-col flex-grow bg-white"><h3 class="font-serif text-xl font-bold mb-2 text-gray-800 group-hover:text-iks-orange transition">${latestBlog.title}</h3><p class="text-sm text-gray-500 line-clamp-2 mb-4">${latestBlog.summary}</p><button class="mt-auto text-iks-orange font-bold text-sm hover:text-iks-yellow transition flex items-center gap-2">Read Full Article <i class="fa-solid fa-book-open"></i></button></div></div>`;
+            gridContainer.appendChild(blogWrapper);
+
+            const galleryWrapper = document.createElement('div');
+            galleryWrapper.innerHTML = `<div class="flex justify-between items-end mb-3 px-1 border-b-2 border-iks-light pb-2"><h3 class="font-bold text-gray-800 text-xl flex items-center gap-2 font-serif"><i class="fa-solid fa-camera text-iks-orange"></i> Gallery</h3><button onclick="navigateTo('gallery')" class="text-xs font-bold text-iks-orange hover:text-gray-800 transition uppercase tracking-wider flex items-center">View All <i class="fa-solid fa-arrow-right ml-1"></i></button></div><div class="interactive-card rounded-2xl flex flex-col justify-center items-center text-center cursor-pointer group relative overflow-hidden bg-gray-900 h-full shadow-lg" onclick="navigateTo('gallery')"><div class="absolute inset-0 bg-gradient-to-br from-gray-900 to-black opacity-90 z-10"></div><img src="https://placehold.co/600x400/orange/white?text=IKS+Gallery" class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-110 transition duration-700"><div class="relative z-20 p-8"><div class="w-20 h-20 rounded-full border-4 border-white/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-iks-yellow group-hover:border-iks-yellow group-hover:text-black transition duration-300 text-white backdrop-blur-sm"><i class="fa-solid fa-images text-3xl"></i></div><h3 class="text-white font-serif text-2xl mb-1">Visual Journey</h3><p class="text-gray-400 text-sm group-hover:text-white transition">Explore our memories</p></div></div>`;
+            gridContainer.appendChild(galleryWrapper);
+
+            contentWrapper.appendChild(gridContainer);
+
+            const teamBar = document.createElement('button');
+            teamBar.className = "w-full bg-white border border-gray-200 p-6 rounded-2xl shadow-lg flex justify-between items-center hover:border-iks-yellow hover:shadow-xl transition transform group mb-8 mt-16";
+            teamBar.onclick = () => navigateTo('team');
+            teamBar.innerHTML = `<div class="flex items-center gap-5"><div class="bg-gradient-sunset w-12 h-12 rounded-full flex items-center justify-center text-white shadow-md"><i class="fa-solid fa-users"></i></div><div class="text-left"><span class="font-serif font-bold text-xl text-gray-800 block group-hover:text-iks-orange transition">Meet Our Managing Team</span><span class="text-xs text-gray-500 uppercase tracking-widest">The minds behind the mission</span></div></div><div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-iks-orange group-hover:text-white transition"><i class="fa-solid fa-arrow-right"></i></div>`;
+            contentWrapper.appendChild(teamBar);
+
+            container.appendChild(contentWrapper);
+        }
+
+        // --- NEW VIEW: TEAM (Hierarchical) ---
+        function renderTeam(container) {
+            container.innerHTML = `
+                <div class="text-center mb-12">
+                    <span class="text-iks-orange font-bold tracking-widest text-xs uppercase mb-2 block">Our Strength</span>
+                    <h2 class="text-4xl font-serif font-bold text-gray-900">Managing Team</h2>
+                    <div class="h-1 w-20 bg-gradient-sunset mx-auto rounded-full mt-4"></div>
+                </div>
+
+                <!-- 1. Faculty Advisor -->
+                <div class="mb-12 text-center">
+                    <h3 class="text-xl font-bold text-gray-600 mb-6 uppercase tracking-wider">Faculty Advisor</h3>
+                    <div class="flex justify-center">
+                        ${appData.team.filter(m => m.category === 'advisor').map(member => `
+                            <div class="bg-white rounded-xl shadow-md p-6 w-64 border-t-4 border-gray-400 hover:shadow-xl transition transform hover:-translate-y-1">
+                                <div class="w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-gray-100 mb-4">
+                                    <img src="${member.image}" alt="${member.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/150x150/cccccc/ffffff?text=${member.name.charAt(0)}'">
+                                </div>
+                                <h4 class="text-xl font-bold text-gray-900">${member.name}</h4>
+                                <p class="text-gray-500 text-sm font-semibold">${member.role}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 2. President -->
+                <div class="mb-8 text-center">
+                    <h3 class="text-2xl font-bold text-iks-orange mb-6 border-b-2 border-iks-light inline-block pb-2">Core Leadership</h3>
+                    <div class="flex justify-center">
+                        ${appData.team.filter(m => m.category === 'president').map(member => `
+                            <div class="bg-white rounded-xl shadow-lg p-6 w-72 border-t-4 border-iks-orange hover:shadow-2xl transition transform hover:-translate-y-2 relative z-10">
+                                <div class="w-32 h-32 mx-auto rounded-full overflow-hidden border-4 border-iks-light mb-4">
+                                    <img src="${member.image}" alt="${member.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/150x150/FF671F/ffffff?text=${member.name.charAt(0)}'">
+                                </div>
+                                <h4 class="text-xl font-bold text-gray-900">${member.name}</h4>
+                                <p class="text-iks-orange text-sm font-bold uppercase tracking-wide">${member.role}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 3. General Secretary (Below President) -->
+                <div class="mb-16 text-center -mt-4">
+                    <div class="h-8 w-0.5 bg-gray-300 mx-auto mb-4"></div>
+                    <div class="flex justify-center">
+                        ${appData.team.filter(m => m.category === 'gsec').map(member => `
+                            <div class="bg-white rounded-xl shadow-md p-5 w-64 border-t-4 border-iks-yellow hover:shadow-xl transition transform hover:-translate-y-1">
+                                <div class="w-24 h-24 mx-auto rounded-full overflow-hidden border-4 border-gray-100 mb-3">
+                                    <img src="${member.image}" alt="${member.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/120x120/F4C430/ffffff?text=${member.name.charAt(0)}'">
+                                </div>
+                                <h4 class="text-lg font-bold text-gray-900">${member.name}</h4>
+                                <p class="text-yellow-600 text-xs font-bold uppercase tracking-wide">${member.role}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- 4. Coordinators (Heads) -->
+                <div class="text-center">
+                    <h3 class="text-xl font-bold text-gray-800 mb-8 border-b-2 border-iks-light inline-block pb-2">Heads & Coordinators</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+                        ${appData.team.filter(m => m.category === 'head').map(member => `
+                            <div class="bg-white rounded-lg shadow-sm p-4 border border-gray-100 hover:border-iks-yellow transition hover:shadow-md">
+                                <div class="w-20 h-20 mx-auto rounded-full overflow-hidden mb-3 bg-gray-100 border-2 border-white shadow-sm">
+                                    <img src="${member.image}" alt="${member.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/80x80/eeeeee/333333?text=${member.name.charAt(0)}'">
+                                </div>
+                                <h4 class="text-sm font-bold text-gray-800 leading-tight mb-1">${member.name}</h4>
+                                <p class="text-[10px] text-iks-orange uppercase tracking-wide font-bold">${member.role}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="mt-12 text-center">
+                    <button onclick="navigateTo('home')" class="text-gray-500 hover:text-iks-orange font-semibold transition"><i class="fa-solid fa-arrow-left mr-2"></i> Back to Home</button>
+                </div>
+            `;
+        }
+
+        function renderBlogList(container) {
+            container.innerHTML = `
+                <div class="text-center mb-10"><span class="text-iks-orange font-bold tracking-widest text-xs uppercase mb-2 block">Our Insights</span><h2 class="text-4xl font-serif font-bold text-gray-900">Blog & Articles</h2><div class="h-1 w-20 bg-gradient-sunset mx-auto rounded-full mt-4"></div></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    ${appData.blogs.map(blog => `<div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition duration-300 border border-gray-100 flex flex-col h-full cursor-pointer" onclick="navigateTo('blog-post', ${blog.id})"><div class="h-48 overflow-hidden"><img src="${blog.image}" alt="${blog.title}" class="w-full h-full object-cover hover:scale-110 transition duration-500"></div><div class="p-6 flex flex-col flex-grow"><div class="text-xs text-iks-orange font-bold mb-2 uppercase">${blog.date}</div><h3 class="font-bold text-xl mb-3 font-serif text-gray-800 leading-tight">${blog.title}</h3><p class="text-gray-600 text-sm mb-4 line-clamp-3">${blog.summary}</p><button class="mt-auto text-iks-orange font-semibold text-sm hover:underline self-start">Read Article &rarr;</button></div></div>`).join('')}
+                </div>`;
+        }
+
+        function renderBlogPost(container, blogId) {
+            const blog = appData.blogs.find(b => b.id === blogId);
+            if (!blog) { renderBlogList(container); return; }
+            container.innerHTML = `<button onclick="navigateTo('blogs')" class="mb-6 flex items-center gap-2 text-gray-500 hover:text-iks-orange transition font-semibold"><i class="fa-solid fa-arrow-left"></i> Back to Blogs</button><article class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 max-w-4xl mx-auto"><div class="h-[400px] w-full relative"><img src="${blog.image}" alt="${blog.title}" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div><div class="absolute bottom-0 left-0 p-8 md:p-12 text-white"><span class="bg-iks-orange px-3 py-1 rounded text-xs font-bold uppercase tracking-widest mb-3 inline-block">Featured</span><h1 class="text-3xl md:text-5xl font-serif font-bold leading-tight mb-2">${blog.title}</h1><p class="opacity-90 font-mono text-sm"><i class="fa-regular fa-calendar mr-2"></i>${blog.date}</p></div></div><div class="p-8 md:p-12 text-gray-800 leading-relaxed text-lg">${blog.content}</div></article>`;
+        }
+
+        function renderMission(container) { container.innerHTML = `<div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center"><div><span class="text-iks-orange font-bold tracking-widest text-xs uppercase mb-2 block">Our Foundation</span><h2 class="text-5xl font-serif font-bold mb-8 text-gray-900 leading-tight">Preserving the <span class="text-gradient">Past</span>,<br>Inspiring the <span class="text-gradient">Future</span></h2><div class="space-y-6 text-gray-700 leading-relaxed text-lg"><p class="border-l-4 border-iks-yellow pl-6">The mission of the IKS–SC at IIT Hyderabad is to promote interdisciplinary exploration, research, and dissemination of India’s vast knowledge traditions.</p><p>We aim to preserve, document, and revive India’s intellectual, scientific, artistic, and philosophical heritage while making it accessible to today’s learners.</p></div></div><div class="h-96 bg-iks-light rounded-[2rem] shadow-xl flex items-center justify-center relative overflow-hidden border border-orange-100"><div class="absolute w-[500px] h-[500px] bg-gradient-sunset opacity-10 rounded-full blur-3xl -top-20 -right-20"></div><div class="text-center p-12 relative z-10"><i class="fa-solid fa-dharmachakra text-8xl text-gradient mb-6 animate-spin-slow" style="animation-duration: 20s;"></i><h3 class="font-serif text-3xl font-bold text-gray-900">Dharma & Vidya</h3><p class="text-gray-600 mt-2 font-medium">Knowledge rooted in righteousness</p></div></div></div>`; }
+        function renderGoals(container) { container.innerHTML = `<div class="text-center mb-12"><span class="text-iks-orange font-bold tracking-widest text-xs uppercase mb-2 block">The Roadmap</span><h2 class="text-4xl font-serif font-bold text-gray-900">Our Strategic Goals</h2></div><div class="mb-16 flex flex-col items-center bg-white p-8 rounded-3xl shadow-lg border border-gray-100 max-w-4xl mx-auto"><h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-6">Focus Area Distribution</h3><div class="chart-container"><canvas id="goalsChart"></canvas></div></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">${appData.goals.map((goal, index) => `<div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:border-iks-yellow hover:shadow-xl transition-all duration-300 relative group overflow-hidden"><div class="absolute -right-4 -top-4 w-24 h-24 bg-iks-light rounded-full group-hover:bg-iks-yellow/20 transition"></div><div class="relative z-10"><div class="w-12 h-12 bg-gradient-sunset rounded-lg flex items-center justify-center mb-6 text-white text-xl shadow-md"><i class="fa-solid ${goal.icon}"></i></div><h3 class="font-bold text-xl mb-3 text-gray-900 font-serif">${goal.title}</h3><p class="text-gray-600 text-sm leading-relaxed mb-4">${goal.desc}</p><span class="inline-block text-[10px] font-bold tracking-wider text-iks-orange uppercase bg-orange-50 px-2 py-1 rounded border border-orange-100">${goal.category}</span></div></div>`).join('')}</div>`; setTimeout(initGoalsChart, 100); }
+        function renderClubs(container) { container.innerHTML = `<div class="w-full max-w-6xl bg-white rounded-[2.5rem] shadow-2xl p-10 md:p-16 relative overflow-hidden flex flex-col items-center text-center border border-gray-100"><div class="absolute inset-0 bg-gradient-to-br from-white via-orange-50 to-yellow-50"></div><h2 class="text-4xl font-serif font-bold text-gray-900 mb-10 relative z-10">What the Chapter Does</h2><div id="club-slide-content" class="text-xl md:text-3xl leading-relaxed font-serif text-gray-800 min-h-[180px] flex items-center justify-center relative z-10 transition-opacity duration-500 px-4">${appData.clubSlides[0]}</div><div class="flex items-center gap-6 mt-12 relative z-10"><button onclick="changeClubSlide(-1)" class="w-14 h-14 rounded-full bg-white text-iks-orange shadow-lg hover:scale-110 transition flex items-center justify-center border border-gray-100"><i class="fa-solid fa-arrow-left text-xl"></i></button><button id="pause-btn" onclick="toggleClubPause()" class="w-14 h-14 rounded-full bg-iks-dark text-white shadow-lg hover:scale-110 transition flex items-center justify-center"><i class="fa-solid fa-pause text-xl"></i></button><button onclick="changeClubSlide(1)" class="w-14 h-14 rounded-full bg-white text-iks-orange shadow-lg hover:scale-110 transition flex items-center justify-center border border-gray-100"><i class="fa-solid fa-arrow-right text-xl"></i></button></div><div class="w-full max-w-md h-2 bg-gray-200 mt-12 rounded-full overflow-hidden relative z-10"><div id="club-progress" class="h-full bg-gradient-sunset transition-all duration-[8000ms] ease-linear w-0"></div></div></div>`; currentState.clubSlideIndex = 0; updateClubSlideUI(); }
+        function renderContact(container) { 
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row border border-gray-100">
+                    <div class="md:w-5/12 bg-gradient-sunset p-10 text-white flex flex-col justify-between relative overflow-hidden">
+                        <div class="relative z-10">
+                            <h2 class="text-3xl font-serif font-bold mb-4">Get in Touch</h2>
+                            <p class="text-white/90 text-sm">Have questions about IKS or want to collaborate?</p>
+                        </div>
+                        <div class="space-y-6 mt-10 relative z-10">
+                            <div class="flex items-center gap-4 bg-white/10 p-3 rounded-xl backdrop-blur-sm">
+                                <div class="w-8 h-8 bg-white text-iks-orange rounded-full flex items-center justify-center"><i class="fa-solid fa-envelope text-xs"></i></div>
+                                <div><h4 class="font-bold text-[10px] uppercase text-yellow-100">Email</h4><p class="text-sm font-semibold">sm25mtech14004@iith.ac.in</p></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="md:w-7/12 p-10">
+                        <form onsubmit="sendMail(event)" class="space-y-5">
+                            
+                            <div class="grid grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Name</label>
+                                    <input type="text" id="c-name" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:outline-none focus:border-iks-orange transition focus:bg-white">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Email</label>
+                                    <input type="email" id="c-email" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg focus:outline-none focus:border-iks-orange transition focus:bg-white">
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-xs font-bold text-gray-400 uppercase mb-1">Message</label>
+                                <textarea id="c-msg" class="w-full bg-gray-50 border border-gray-200 p-3 rounded-lg h-32 focus:outline-none focus:border-iks-orange transition focus:bg-white"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-gradient-sunset text-white font-bold py-3 rounded-lg hover:shadow-lg hover:scale-[1.01] transition">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            `; 
+        }
+        function sendMail(event) { event.preventDefault(); const name = document.getElementById('c-name').value; const email = document.getElementById('c-email').value; const msg = document.getElementById('c-msg').value; const subject = encodeURIComponent("IKS Chapter Inquiry from " + name); const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${msg}`); window.location.href = `mailto:sm25mtech14004@iith.ac.in?subject=${subject}&body=${body}`; }
+        function renderFAQ(container) { container.innerHTML = `<div class="max-w-4xl mx-auto"><div class="text-center mb-10"><span class="text-iks-orange font-bold tracking-widest text-xs uppercase mb-2 block">Help Center</span><h2 class="text-4xl font-serif font-bold text-gray-900">Frequently Asked Questions</h2></div><div class="space-y-4">${appData.faqs.map((faq, index) => `<div class="faq-item bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer hover:border-iks-orange transition" onclick="toggleFAQ(this)"><div class="p-5 flex items-center justify-between"><h3 class="font-bold text-lg text-gray-800">${faq.q}</h3><div class="faq-icon w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center text-iks-orange"><i class="fa-solid fa-chevron-down"></i></div></div><div class="faq-answer px-5 bg-gray-50"><p class="text-gray-600 pb-5 leading-relaxed border-t border-gray-100 pt-3">${faq.a}</p></div></div>`).join('')}</div></div>`; }
+        function toggleFAQ(element) { document.querySelectorAll('.faq-item').forEach(item => { if(item !== element) item.classList.remove('active'); }); element.classList.toggle('active'); }
+        
+        function renderGallery(container) {
+            container.innerHTML = `
+                <div class="text-center mb-10"><span class="text-iks-orange font-bold tracking-widest text-xs uppercase mb-2 block">Our Memories</span><h2 class="text-4xl font-serif font-bold text-gray-900">Photo Gallery</h2><div class="h-1 w-20 bg-gradient-sunset mx-auto rounded-full mt-4"></div></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${appData.gallery.map(photo => `
+                        <div class="group relative overflow-hidden rounded-xl shadow-lg cursor-pointer h-64 border border-gray-100">
+                            <img src="${photo.src}" alt="${photo.caption}" class="w-full h-full object-cover transition duration-700 group-hover:scale-110" onerror="this.src='https://placehold.co/600x400/FF671F/ffffff?text=Image+Not+Found'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-6">
+                                <p class="text-white font-bold text-lg translate-y-4 group-hover:translate-y-0 transition duration-300">${photo.caption}</p>
+                            </div>
+                        </div>`).join('')}
+                </div>
+                <div class="mt-8 text-center"><button onclick="navigateTo('home')" class="text-gray-500 hover:text-iks-orange font-semibold transition"><i class="fa-solid fa-arrow-left mr-2"></i> Back to Home</button></div>
+            `;
+        }
+
+        // --- UPDATED IMAGE SLIDER LOGIC ---
+        function updateHeroSlide(container) { 
+            const slide = appData.slides[currentState.heroSlideIndex]; 
+            container.innerHTML = `
+                <div class="absolute inset-0 transition-opacity duration-1000 ease-in-out bg-gray-900">
+                    <!-- Image -->
+                    <img src="${slide.image}" 
+                         class="w-full h-full object-cover opacity-80"
+                         onerror="this.src='https://placehold.co/1200x600/FF671F/ffffff?text=Slide+${slide.id}'">
+                    
+                    <!-- Gradient Overlay for Text Readability -->
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+
+                    <!-- Overlay Text (Moved to Bottom) -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-end text-center px-4 pb-16">
+                        <div class="w-24 h-1 bg-iks-orange mx-auto mb-6 rounded-full"></div>
+                        <p class="font-serif text-2xl md:text-4xl font-bold text-white drop-shadow-lg leading-tight max-w-4xl mx-auto tracking-wide mb-8">
+                            "${slide.text}"
+                        </p>
+                    </div>
+                </div>
+            `;
+        }
+        function startHeroInterval() { setInterval(() => { currentState.heroSlideIndex = (currentState.heroSlideIndex + 1) % appData.slides.length; const hero = document.getElementById('hero-slider'); if(hero) updateHeroSlide(hero); }, 5000); }
+        let clubInterval; let isPaused = false;
+        function updateClubSlideUI() { const content = document.getElementById('club-slide-content'); const progress = document.getElementById('club-progress'); if(!content) return; content.style.opacity = 0; setTimeout(() => { content.innerText = appData.clubSlides[currentState.clubSlideIndex]; content.style.opacity = 1; }, 300); progress.style.transition = 'none'; progress.style.width = '0%'; setTimeout(() => { if(!isPaused) { progress.style.transition = 'width 8000ms linear'; progress.style.width = '100%'; } }, 50); }
+        function changeClubSlide(dir) { currentState.clubSlideIndex = (currentState.clubSlideIndex + dir + appData.clubSlides.length) % appData.clubSlides.length; updateClubSlideUI(); }
+        function toggleClubPause() { isPaused = !isPaused; const btn = document.getElementById('pause-btn'); const progress = document.getElementById('club-progress'); btn.innerHTML = isPaused ? '<i class="fa-solid fa-play text-xl"></i>' : '<i class="fa-solid fa-pause text-xl"></i>'; if(isPaused) { const computedWidth = window.getComputedStyle(progress).width; progress.style.transition = 'none'; progress.style.width = computedWidth; clearInterval(clubInterval); } else { progress.style.transition = 'width 8000ms linear'; progress.style.width = '100%'; startClubInterval(); } }
+        function startClubInterval() { clearInterval(clubInterval); clubInterval = setInterval(() => { if(!isPaused && document.getElementById('club-slide-content')) { changeClubSlide(1); } }, 8000); }
+        function initGoalsChart() { const ctx = document.getElementById('goalsChart'); if(!ctx) return; new Chart(ctx, { type: 'polarArea', data: { labels: ['Research', 'Education', 'Innovation', 'Society'], datasets: [{ label: 'Focus', data: [2, 3, 2, 3], backgroundColor: ['rgba(255, 103, 31, 0.8)', 'rgba(244, 196, 48, 0.8)', 'rgba(26, 26, 26, 0.6)', 'rgba(255, 165, 0, 0.7)'], borderWidth: 2, borderColor: '#ffffff' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: '"Open Sans", sans-serif', size: 12 }, color: '#666' } } }, scales: { r: { ticks: { display: false, backdropColor: 'transparent' }, grid: { color: '#eee' } } } } }); }
+    </script>
+</body>
+</html>
